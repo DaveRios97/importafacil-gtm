@@ -1,0 +1,33 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+
+# --- Node / NestJS ---
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# --- Salesforce DX ---
+# Local org config and cache (which org you're connected to, temporary files)
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+.pmdCache
+**/lwc/jsconfig.json
+
+# --- Logs ---
+logs/
+*.log
+npm-debug.log*
+
+# --- Script output (reports, eval results) ---
+scripts/output/
+
+# --- OS and editors ---
+.DS_Store
+Thumbs.db
+.idea/
