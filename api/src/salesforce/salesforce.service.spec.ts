@@ -12,14 +12,26 @@ const config = new ConfigService({
 // Fake responses, in the same shape Salesforce uses
 const tokenResponse = (accessToken: string) =>
   new Response(
-    JSON.stringify({ access_token: accessToken, instance_url: 'https://example.my.salesforce.com' }),
+    JSON.stringify({
+      access_token: accessToken,
+      instance_url: 'https://example.my.salesforce.com',
+    }),
     { status: 200 },
   );
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status });
-const emptyQuery = () => jsonResponse({ totalSize: 0, done: true, records: [] });
+const emptyQuery = () =>
+  jsonResponse({ totalSize: 0, done: true, records: [] });
 const expiredSession = () =>
-  jsonResponse([{ errorCode: 'INVALID_SESSION_ID', message: 'Session expired or invalid' }], 401);
+  jsonResponse(
+    [
+      {
+        errorCode: 'INVALID_SESSION_ID',
+        message: 'Session expired or invalid',
+      },
+    ],
+    401,
+  );
 
 describe('SalesforceService', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -52,7 +64,13 @@ describe('SalesforceService', () => {
       .mockResolvedValueOnce(tokenResponse('expired-token'))
       .mockResolvedValueOnce(expiredSession())
       .mockResolvedValueOnce(tokenResponse('fresh-token'))
-      .mockResolvedValueOnce(jsonResponse({ totalSize: 1, done: true, records: [{ Id: '00Q000000000001' }] }));
+      .mockResolvedValueOnce(
+        jsonResponse({
+          totalSize: 1,
+          done: true,
+          records: [{ Id: '00Q000000000001' }],
+        }),
+      );
 
     const result = await service.query<{ Id: string }>('SELECT Id FROM Lead');
 
@@ -68,7 +86,9 @@ describe('SalesforceService', () => {
       .mockResolvedValueOnce(tokenResponse('token-2'))
       .mockResolvedValueOnce(expiredSession());
 
-    await expect(service.query('SELECT Id FROM Lead')).rejects.toBeInstanceOf(SalesforceError);
+    await expect(service.query('SELECT Id FROM Lead')).rejects.toBeInstanceOf(
+      SalesforceError,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(4); // no third attempt
   });
 
@@ -76,10 +96,20 @@ describe('SalesforceService', () => {
     fetchMock
       .mockResolvedValueOnce(tokenResponse('token-1'))
       .mockResolvedValueOnce(
-        jsonResponse([{ errorCode: 'DUPLICATE_VALUE', message: 'Already a campaign member.' }], 400),
+        jsonResponse(
+          [
+            {
+              errorCode: 'DUPLICATE_VALUE',
+              message: 'Already a campaign member.',
+            },
+          ],
+          400,
+        ),
       );
 
-    const error = await service.create('CampaignMember', {}).catch((e: unknown) => e);
+    const error = await service
+      .create('CampaignMember', {})
+      .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(SalesforceError);
     expect((error as SalesforceError).status).toBe(400);

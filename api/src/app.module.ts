@@ -7,8 +7,13 @@ import { HealthModule } from './health/health.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), SalesforceModule, HealthModule, LeadsModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    SalesforceModule,
+    HealthModule,
+    LeadsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

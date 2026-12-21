@@ -4,6 +4,6 @@ import { SalesforceModule } from '../salesforce/salesforce.module.js';
 
 @Module({
   imports: [SalesforceModule],
-  controllers: [HealthController]
+  controllers: [HealthController],
 })
 export class HealthModule {}

@@ -22,7 +22,9 @@ export class LeadsService {
     return { leadId, created, membership };
   }
 
-  private async upsertLeadByEmail(dto: CreateLeadDto): Promise<{ leadId: string; created: boolean }> {
+  private async upsertLeadByEmail(
+    dto: CreateLeadDto,
+  ): Promise<{ leadId: string; created: boolean }> {
     const fields = {
       FirstName: dto.firstName,
       LastName: dto.lastName,
@@ -55,7 +57,8 @@ export class LeadsService {
 
   // The landing page sends 'A' or 'B'; the campaign Ids stay on the server
   private campaignIdFor(video: CreateLeadDto['video']): string {
-    const key = video === 'A' ? 'SF_CAMPAIGN_VIDEO_A_ID' : 'SF_CAMPAIGN_VIDEO_B_ID';
+    const key =
+      video === 'A' ? 'SF_CAMPAIGN_VIDEO_A_ID' : 'SF_CAMPAIGN_VIDEO_B_ID';
     return this.config.getOrThrow<string>(key);
   }
 
@@ -79,23 +82,28 @@ export class LeadsService {
     }
   }
 
-  async trackVideo(leadId: string, seconds: number): Promise<{ updated: boolean; videoSeconds: number }> {
-  const { records } = await this.sf.query<{ Video_Seconds__c: number | null }>(
-    `SELECT Video_Seconds__c FROM Lead WHERE Id = ${soqlString(leadId)} AND IsConverted = false`,
-  );
+  async trackVideo(
+    leadId: string,
+    seconds: number,
+  ): Promise<{ updated: boolean; videoSeconds: number }> {
+    const { records } = await this.sf.query<{
+      Video_Seconds__c: number | null;
+    }>(
+      `SELECT Video_Seconds__c FROM Lead WHERE Id = ${soqlString(leadId)} AND IsConverted = false`,
+    );
 
-  const lead = records[0];
-  if (!lead) {
-    throw new NotFoundException('Lead not found');
+    const lead = records[0];
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    const current = lead.Video_Seconds__c ?? 0;
+    if (seconds <= current) {
+      // Same or older event: nothing changes (idempotent)
+      return { updated: false, videoSeconds: current };
+    }
+
+    await this.sf.update('Lead', leadId, { Video_Seconds__c: seconds });
+    return { updated: true, videoSeconds: seconds };
   }
-
-  const current = lead.Video_Seconds__c ?? 0;
-  if (seconds <= current) {
-    // Same or older event: nothing changes (idempotent)
-    return { updated: false, videoSeconds: current };
-  }
-
-  await this.sf.update('Lead', leadId, { Video_Seconds__c: seconds });
-  return { updated: true, videoSeconds: seconds };
-}
 }

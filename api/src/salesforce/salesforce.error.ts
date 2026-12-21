@@ -10,7 +10,9 @@ export class SalesforceError extends Error {
     public readonly status: number,
     public readonly errors: SalesforceApiError[],
   ) {
-    super(errors[0]?.message ?? `Salesforce request failed with status ${status}`);
+    super(
+      errors[0]?.message ?? `Salesforce request failed with status ${status}`,
+    );
     this.name = 'SalesforceError';
   }
 

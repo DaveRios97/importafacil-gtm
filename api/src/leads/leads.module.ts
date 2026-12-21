@@ -7,6 +7,6 @@ import { EventsController } from './event.controller.js';
 @Module({
   imports: [SalesforceModule],
   controllers: [LeadsController, EventsController],
-  providers: [LeadsService]
+  providers: [LeadsService],
 })
 export class LeadsModule {}

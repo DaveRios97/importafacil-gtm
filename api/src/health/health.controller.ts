@@ -1,4 +1,9 @@
-import { Controller, Get, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { SalesforceService } from '../salesforce/salesforce.service.js';
 
 @Controller('health')
@@ -14,7 +19,9 @@ export class HealthController {
       return { ok: true };
     } catch (err) {
       // Log the details for us; return a generic 503 to the caller
-      this.logger.error(`Salesforce health check failed: ${err instanceof Error ? err.message : err}`);
+      this.logger.error(
+        `Salesforce health check failed: ${err instanceof Error ? err.message : err}`,
+      );
       throw new ServiceUnavailableException({ ok: false });
     }
   }

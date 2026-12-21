@@ -22,7 +22,7 @@ export class SalesforceService {
 
   constructor(private readonly config: ConfigService) {}
 
-    private getToken(force = false): Promise<SalesforceToken> {
+  private getToken(force = false): Promise<SalesforceToken> {
     if (!this.tokenPromise || force) {
       this.tokenPromise = this.requestToken().catch((err) => {
         this.tokenPromise = undefined; // don't cache a failed request
@@ -45,21 +45,30 @@ export class SalesforceService {
     });
     if (!res.ok) {
       // Include the status and Salesforce's error, never the credentials
-      throw new Error(`Salesforce OAuth failed: ${res.status} ${await res.text()}`);
+      throw new Error(
+        `Salesforce OAuth failed: ${res.status} ${await res.text()}`,
+      );
     }
     return (await res.json()) as SalesforceToken;
   }
 
-    private async call<T>(path: string, init: RequestInit = {}, retried = false): Promise<T> {
+  private async call<T>(
+    path: string,
+    init: RequestInit = {},
+    retried = false,
+  ): Promise<T> {
     const token = await this.getToken();
-    const res = await fetch(`${token.instance_url}/services/data/${API_VERSION}${path}`, {
-      ...init,
-      headers: {
-        ...init.headers,
-        Authorization: `Bearer ${token.access_token}`,
-        'Content-Type': 'application/json',
+    const res = await fetch(
+      `${token.instance_url}/services/data/${API_VERSION}${path}`,
+      {
+        ...init,
+        headers: {
+          ...init.headers,
+          Authorization: `Bearer ${token.access_token}`,
+          'Content-Type': 'application/json',
+        },
       },
-    });
+    );
 
     if (res.status === 401 && !retried) {
       await this.getToken(true); // expired token: get a new one and retry once
@@ -87,14 +96,21 @@ export class SalesforceService {
     return this.call<QueryResult<T>>(`/query?q=${encodeURIComponent(soql)}`);
   }
 
-  create(sobject: string, data: Record<string, unknown>): Promise<{ id: string; success: boolean }> {
+  create(
+    sobject: string,
+    data: Record<string, unknown>,
+  ): Promise<{ id: string; success: boolean }> {
     return this.call(`/sobjects/${sobject}`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
-  update(sobject: string, id: string, data: Record<string, unknown>): Promise<void> {
+  update(
+    sobject: string,
+    id: string,
+    data: Record<string, unknown>,
+  ): Promise<void> {
     return this.call<void>(`/sobjects/${sobject}/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
