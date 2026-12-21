@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { SalesforceService } from '../salesforce/salesforce.service.js';
 import { CreateLeadDto } from './dto/create-lead.dto.js';
 import { ConfigService } from '@nestjs/config';
@@ -78,4 +78,24 @@ export class LeadsService {
       throw err;
     }
   }
+
+  async trackVideo(leadId: string, seconds: number): Promise<{ updated: boolean; videoSeconds: number }> {
+  const { records } = await this.sf.query<{ Video_Seconds__c: number | null }>(
+    `SELECT Video_Seconds__c FROM Lead WHERE Id = ${soqlString(leadId)} AND IsConverted = false`,
+  );
+
+  const lead = records[0];
+  if (!lead) {
+    throw new NotFoundException('Lead not found');
+  }
+
+  const current = lead.Video_Seconds__c ?? 0;
+  if (seconds <= current) {
+    // Same or older event: nothing changes (idempotent)
+    return { updated: false, videoSeconds: current };
+  }
+
+  await this.sf.update('Lead', leadId, { Video_Seconds__c: seconds });
+  return { updated: true, videoSeconds: seconds };
+}
 }
