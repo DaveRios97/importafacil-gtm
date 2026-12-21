@@ -20,6 +20,15 @@ Marketing runs A/B video campaigns that lead to a quote form. Leads are scored b
 | CTA tracking and attribution | Campaign hierarchy and A/B test results with SOQL |
 | Customer support | AI Case triage, queue routing and SLA tracking |
 
+## Duplicates and retries
+
+- **Leads** are deduplicated by email: a repeated form submission updates the existing
+  lead instead of creating a new one.
+- **Campaign membership** relies on Salesforce, which allows one membership per lead and
+  campaign. A duplicate error means "already done" and is treated as success.
+- **Video events** keep the maximum value, so repeated or late events change nothing.
+- **Salesforce calls** refresh an expired token and retry once on `401`.
+
 ## Architecture (planned)
 
 | System | Owns | Role |
@@ -86,7 +95,7 @@ npm run start:dev
 
 - [x] Phase 0: Setup (integration user, External Client App, NestJS service)
 - [x] Phase 1: Salesforce data model
-- [ ] Phase 2: Lead capture service
+- [x] Phase 2: Lead capture service
 - [ ] Phase 3: Lead scoring and MQL qualification in Apex
 - [ ] Phase 4: WhatsApp nurturing with Twilio
 - [ ] Phase 5: Sales hand-off and opportunity management
@@ -99,6 +108,12 @@ npm run start:dev
 
 - [0001. Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
 - [0002. API-only integration user with client credentials](docs/adr/0002-integration-user.md)
+- [0003. Idempotent video events](docs/adr/0003-idempotent-video-events.md)
+
+## Documentation
+
+- [Data model](docs/data-model.md)
+- [API reference](docs/api.md)
 
 ## Context
 
