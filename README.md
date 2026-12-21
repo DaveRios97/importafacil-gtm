@@ -85,7 +85,7 @@ npm run start:dev
 ## Progress
 
 - [x] Phase 0: Setup (integration user, External Client App, NestJS service)
-- [ ] Phase 1: Salesforce data model
+- [x] Phase 1: Salesforce data model
 - [ ] Phase 2: Lead capture service
 - [ ] Phase 3: Lead scoring and MQL qualification in Apex
 - [ ] Phase 4: WhatsApp nurturing with Twilio
