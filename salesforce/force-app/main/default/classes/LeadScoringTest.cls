@@ -1,5 +1,5 @@
 @IsTest
-public with sharing class LeadScoringTest {
+private class LeadScoringTest {
     @IsTest
     static void videoPointsByRange() {
         Assert.areEqual(40, LeadScoring.videoPoints(120));
