@@ -31,3 +31,5 @@ scripts/output/
 .DS_Store
 Thumbs.db
 .idea/
+
+salesforce/practice.apex
