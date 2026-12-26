@@ -71,6 +71,24 @@ Records how many seconds of the campaign video a lead watched. The service keeps
 | `400` | Validation errors | Invalid Id format or seconds |
 | `404` | `Lead not found` | No unconverted lead with that Id |
 
+## POST /nurture/send
+
+Called by Salesforce when leads become MQLs. Requires the `X-Callback-Secret` header.
+Leads without a phone are skipped, so one incomplete lead doesn't reject the batch.
+
+**Body:** an array of leads.
+
+| Field | Type | Rules |
+| --- | --- | --- |
+| `leadId` | string | Salesforce Lead Id |
+| `firstName`, `phone`, `category` | string or null | Optional |
+
+| Status | Body | Meaning |
+| --- | --- | --- |
+| `202` | `{ "accepted": 1, "skipped": 1 }` | Leads received |
+| `400` | Validation errors | The body is invalid |
+| `401` | `Unauthorized` | The secret is missing or wrong |
+
 ## GET /health/salesforce
 
 Checks that the service can get a token and query Salesforce as the integration user.

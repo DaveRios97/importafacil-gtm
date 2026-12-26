@@ -2,7 +2,7 @@
 
 Lead-to-opportunity funnel on Salesforce with WhatsApp nurturing (Twilio), Slack hand-off and AI-assisted customer support.
 
-> 🚧 **Work in progress.** Study project, built phase by phase. Phase 0 (setup) is complete.
+> 🚧 **Work in progress.** Study project, built phase by phase. Phases 0 to 3 are complete.
 
 ## The business problem
 
@@ -12,13 +12,27 @@ Marketing runs A/B video campaigns that lead to a quote form. Leads are scored b
 
 ## What it demonstrates
 
-| Area | How |
-| --- | --- |
-| Pipeline generation | Campaigns and lead capture into Salesforce through the REST API |
-| Lead nurture workflows | Apex lead scoring, MQL qualification and automatic WhatsApp follow-up |
-| Opportunity management | Sales hand-off, lead conversion and custom opportunity stages |
-| CTA tracking and attribution | Campaign hierarchy and A/B test results with SOQL |
-| Customer support | AI Case triage, queue routing and SLA tracking |
+| Area | How | Status |
+| --- | --- | --- |
+| Pipeline generation | Campaigns and lead capture into Salesforce through the REST API | ✅ Done |
+| Lead nurture workflows | Apex lead scoring and MQL qualification; WhatsApp follow-up | 🚧 Scoring done, WhatsApp next |
+| Opportunity management | Sales hand-off, lead conversion and custom opportunity stages | Planned |
+| CTA tracking and attribution | Campaign hierarchy and A/B test results with SOQL | Planned |
+| Customer support | AI Case triage, queue routing and SLA tracking | Planned |
+
+## Lead scoring
+
+An Apex trigger scores every lead on each save. With **60 points or more**, it becomes an
+MQL and Salesforce notifies the API.
+
+| Signal | Condition | Points |
+| --- | --- | --- |
+| Video watch time | 120 s / 60 s / 30 s or more | 40 / 25 / 10 |
+| Monthly budget (COP) | 20 M / 8 M / 3 M or more | 30 / 20 / 10 |
+| Import experience | 1-2 times / Frequent / Never | 30 / 20 / 15 |
+
+People who imported once or twice score higher than frequent importers: they already know
+the process, but probably don't have a regular supplier yet.
 
 ## Duplicates and retries
 
@@ -65,15 +79,25 @@ Salesforce (Apex, SOQL, REST API, External Client Apps) · NestJS (TypeScript, E
 
 ### Salesforce
 
-1. Create an API-only **integration user** with the *Salesforce Integration* license and assign it the `ImportaFacil_Integration` permission set. See [ADR 0002](docs/adr/0002-integration-user.md).
-2. Create an **External Client App** with the OAuth 2.0 client credentials flow, running as the integration user.
-3. Deploy the metadata:
+1. Deploy the metadata:
 
    ```bash
    cd salesforce
-   sf org login web --alias importafacil
-   sf project deploy start --target-org importafacil
+   sf org login web --alias importafacil --set-default
+   sf project deploy start
    ```
+
+2. Create an API-only **integration user** with the *Salesforce Integration* license and assign it the `ImportaFacil_Integration` and `ImportaFacil_Callout` permission sets. See [ADR 0002](docs/adr/0002-integration-user.md).
+3. Create an **External Client App** with the OAuth 2.0 client credentials flow, running as the integration user.
+4. In the `ImportaFacil_Ext` External Credential, add a `CallbackSecret` parameter to the principal, with the same value as `SALESFORCE_CALLBACK_SECRET`.
+5. Create the `ImportaFacil_API` **Named Credential** with your public URL. It isn't in the repo because the URL is different in each environment.
+
+### Tests
+
+From the `salesforce/` folder:
+```bash
+sf apex run test --test-level RunLocalTests --wait 10 --code-coverage --result-format human
+```
 
 ### API
 
@@ -90,13 +114,14 @@ npm run start:dev
 | `SF_CLIENT_ID` / `SF_CLIENT_SECRET` | Consumer key and secret of the External Client App |
 | `SLACK_WEBHOOK_URL` | Incoming webhook for the `#sales` channel |
 | `PUBLIC_BASE_URL` | Public tunnel URL (ngrok or cloudflared) for webhooks |
+| `SALESFORCE_CALLBACK_SECRET` | Shared secret that Salesforce sends when it calls the API |
 
 ## Progress
 
 - [x] Phase 0: Setup (integration user, External Client App, NestJS service)
 - [x] Phase 1: Salesforce data model
 - [x] Phase 2: Lead capture service
-- [ ] Phase 3: Lead scoring and MQL qualification in Apex
+- [x] Phase 3: Lead scoring and MQL qualification in Apex
 - [ ] Phase 4: WhatsApp nurturing with Twilio
 - [ ] Phase 5: Sales hand-off and opportunity management
 - [ ] Phase 6: Attribution and A/B test results
@@ -109,6 +134,8 @@ npm run start:dev
 - [0001. Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
 - [0002. API-only integration user with client credentials](docs/adr/0002-integration-user.md)
 - [0003. Idempotent video events](docs/adr/0003-idempotent-video-events.md)
+- [0004. Lead scoring in Apex](docs/adr/0004-scoring-in-apex.md)
+- [0005. Queueable callout to notify new MQLs](docs/adr/0005-callout-vs-events.md)
 
 ## Documentation
 
