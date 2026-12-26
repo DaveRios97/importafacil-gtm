@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { SalesforceModule } from './salesforce/salesforce.module.js';
 import { HealthModule } from './health/health.module.js';
 import { LeadsModule } from './leads/leads.module.js';
+import { NurtureModule } from './nurture/nurture.module.js';
 
 @Module({
   imports: [
@@ -12,6 +13,7 @@ import { LeadsModule } from './leads/leads.module.js';
     SalesforceModule,
     HealthModule,
     LeadsModule,
+    NurtureModule,
   ],
   controllers: [AppController],
   providers: [AppService],
