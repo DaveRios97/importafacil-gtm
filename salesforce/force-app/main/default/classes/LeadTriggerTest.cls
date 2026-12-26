@@ -3,6 +3,8 @@ private class LeadTriggerTest {
 
     @IsTest
     static void newLeadBecomesMql() {
+        Test.setMock(HttpCalloutMock.class, new NurtureMock());
+
         // 1. Prepare: 75 points
         Lead ana = new Lead(
             LastName = 'Gómez',
@@ -24,6 +26,8 @@ private class LeadTriggerTest {
 
     @IsTest
     static void nurturingLeadBecomesMql() {
+        Test.setMock(HttpCalloutMock.class, new NurtureMock());
+
         // 1. Prepare: 75 points
         Lead ana = new Lead(
             LastName = 'Gómez',
@@ -87,6 +91,8 @@ private class LeadTriggerTest {
 
     @IsTest
     static void videoSecondsNeverGoDown(){
+        Test.setMock(HttpCalloutMock.class, new NurtureMock());
+        
         // 1. Prepare: 75 points
         Lead ana = new Lead(
             LastName = 'Gómez',
