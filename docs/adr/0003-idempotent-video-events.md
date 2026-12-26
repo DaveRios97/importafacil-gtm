@@ -30,3 +30,6 @@ validates the Lead Id format and returns `404` when the lead doesn't exist.
 - Reading and then writing is not atomic. Two simultaneous events could let a lower
   value overwrite a higher one. A stronger option is to enforce the maximum inside
   Salesforce, in the Lead trigger (phase 3), by comparing the old and the new value.
+
+**Update (2026-12-26):** the Lead trigger now enforces the maximum inside Salesforce, so
+simultaneous events can no longer lower the value.
